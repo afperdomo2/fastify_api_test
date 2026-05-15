@@ -16,6 +16,7 @@
 | `pnpm db:generate` | Generate Prisma Client |
 | `pnpm db:migrate` | Run database migrations |
 | `pnpm db:studio` | Open Prisma Studio (database GUI) |
+| `pnpm db:push` | Push schema to database |
 
 ## Project Structure
 
@@ -33,9 +34,24 @@ src/
 │
 └── modules/                       # Feature modules (extractable)
     ├── health/                    # Health check endpoint
-    ├── books/                     # Books CRUD (service + repository)
+    ├── books/                     # Books CRUD
+    │   ├── books.types.ts         # DTOs and schemas (Create, Update, Response)
+    │   ├── books.routes.ts
+    │   ├── books.controller.ts
+    │   ├── books.service.ts
+    │   └── books.repository.ts
     ├── students/                 # Students CRUD
+    │   ├── students.types.ts
+    │   ├── students.routes.ts
+    │   ├── students.controller.ts
+    │   ├── students.service.ts
+    │   └── students.repository.ts
     └── loans/                    # Loan management
+        ├── loans.types.ts
+        ├── loans.routes.ts
+        ├── loans.controller.ts
+        ├── loans.service.ts
+        └── loans.repository.ts
 ```
 
 ## Key Technical Details
@@ -43,6 +59,7 @@ src/
 - **Framework**: Fastify 5.8.5
 - **Language**: TypeScript 6.0.3 (strict mode)
 - **ORM**: Prisma 7.8.0 with PostgreSQL adapter
+- **Validation**: Zod with fastify-type-provider-zod
 - **Port**: 3000 (from `env.PORT`)
 - **Database**: PostgreSQL (configured in `.env`)
 - **Module system**: ESM (NodeNext resolution)
@@ -59,6 +76,13 @@ Each module follows: Routes → Controller → Service → Repository
 - Easy to extract to microservice
 - Clear separation of concerns
 - Shared utilities in `common/`
+
+## Validation & Documentation
+
+- **Validation**: Zod schemas in `*.types.ts` files
+- **DTOs**: Defined as Zod schemas with `.describe()` for OpenAPI docs
+- **Swagger**: Available at `http://localhost:3000/documentation`
+- **OpenAPI JSON**: Available at `http://localhost:3000/json`
 
 ## Important Notes
 

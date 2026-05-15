@@ -1,6 +1,6 @@
 # Fastify API Test
 
-API de pruebas construida con Fastify, TypeScript y Prisma ORM.
+API de biblioteca construida con Fastify, TypeScript, Prisma ORM y validación Zod.
 
 ## Requisitos
 
@@ -47,18 +47,21 @@ src/
     │   └── health.controller.ts
     │
     ├── books/
+    │   ├── books.types.ts         # DTOs y schemas (Zod)
     │   ├── books.routes.ts
     │   ├── books.controller.ts
     │   ├── books.service.ts
     │   └── books.repository.ts
     │
     ├── students/
+    │   ├── students.types.ts      # DTOs y schemas (Zod)
     │   ├── students.routes.ts
     │   ├── students.controller.ts
     │   ├── students.service.ts
     │   └── students.repository.ts
     │
     └── loans/
+        ├── loans.types.ts         # DTOs y schemas (Zod)
         ├── loans.routes.ts
         ├── loans.controller.ts
         ├── loans.service.ts
@@ -72,12 +75,44 @@ prisma/
 ### Arquitectura de Módulos
 
 Cada módulo sigue una arquitectura en capas:
+- **Types**: DTOs y schemas Zod con descripciones para OpenAPI
 - **Routes**: Definición de endpoints Fastify
 - **Controller**: Manejo de requests/responses
 - **Service**: Lógica de negocio
 - **Repository**: Acceso a datos (Prisma)
 
 Esta estructura permite extraer un módulo completo a un microservicio independiente si es necesario.
+
+## Validación con Zod
+
+La validación de requests se realiza mediante schemas Zod definidos en los archivos `*.types.ts` de cada módulo:
+
+```typescript
+// Ejemplo de schema con validación y documentación
+export const CreateBookSchema = z.object({
+  title: z.string()
+    .min(1, 'El título es requerido')
+    .describe('Título del libro'),
+  author: z.string()
+    .min(1, 'El autor es requerido')
+    .describe('Autor del libro'),
+  isbn: z.string().optional().describe('ISBN del libro'),
+}).describe('DTO para crear un libro');
+```
+
+## Documentación Swagger
+
+La documentación interactiva de la API está disponible en:
+
+- **Swagger UI**: `http://localhost:3000/documentation`
+- **OpenAPI JSON**: `http://localhost:3000/json`
+- **OpenAPI YAML**: `http://localhost:3000/yaml`
+
+Cada endpoint incluye:
+- Descripción del endpoint
+- Tags para agrupación
+- Esquemas de request/response
+- Códigos de respuesta
 
 ## Endpoints
 

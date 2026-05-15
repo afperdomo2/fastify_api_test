@@ -1,7 +1,8 @@
 import Fastify from 'fastify';
 import fastifySwagger from '@fastify/swagger';
 import fastifySwaggerUi from '@fastify/swagger-ui';
-import { TypeBoxTypeProvider } from '@fastify/type-provider-typebox';
+import { ZodTypeProvider } from 'fastify-type-provider-zod';
+import { jsonSchemaTransform, serializerCompiler, validatorCompiler } from 'fastify-type-provider-zod';
 import { env } from './common/config/env';
 import { healthRoutes } from './modules/health/health.routes';
 import { booksRoutes } from './modules/books/books.routes';
@@ -11,9 +12,16 @@ import { loansRoutes } from './modules/loans/loans.routes';
 const start = async () => {
   const server = Fastify({
     logger: true,
-  }).withTypeProvider<TypeBoxTypeProvider>();
+  });
 
-  // Swagger configuration
+  // Set Zod validator and serializer
+  server.setValidatorCompiler(validatorCompiler);
+  server.setSerializerCompiler(serializerCompiler);
+
+  // Use Zod type provider
+  server.withTypeProvider<ZodTypeProvider>();
+
+  // Swagger configuration with Zod transform
   await server.register(fastifySwagger, {
     openapi: {
       openapi: '3.0.0',
@@ -24,6 +32,7 @@ const start = async () => {
       },
       servers: [{ url: `http://localhost:${env.PORT}` }],
     },
+    transform: jsonSchemaTransform,
   });
 
   // Swagger UI
