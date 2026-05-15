@@ -234,4 +234,9 @@ $RECYCLE.BIN/
 # Windows shortcuts
 *.lnk
 
+# IA
+.agents/
+.kiro/
+
 # End of https://www.toptal.com/developers/gitignore/api/windows,linux,macos,visualstudiocode,node
+/src/generated/prisma
